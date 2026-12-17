@@ -215,6 +215,12 @@ def main():
     static_params = pd.read_excel(sys.argv[2],sheet_name=None,index_col=0)
     inflow_params = sys.argv[3]
     ror_params = sys.argv[4]
+    # Optional time-series folders: create them empty if missing, so the import
+    # skips them instead of failing (e.g. inflows are not shipped with the IC data).
+    for folder in (inflow_params, ror_params):
+        if not os.path.isdir(folder):
+            os.makedirs(folder, exist_ok=True)
+            print(f"Created missing folder (empty): {folder}")
     userconfig = yaml.safe_load(open(sys.argv[5], "rb"))
     weather_years = [pd.Timestamp(userconfig["timeline"]["historical_alt"][i]["start"]).year for i in userconfig["timeline"]["historical_alt"]]
     print("############### Filling the output DB ###############")
